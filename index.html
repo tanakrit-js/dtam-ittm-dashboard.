@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard ระบบฝึกอบรม DTAM · การแพทย์แผนไทย</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f5;--surface:#fff;--surface2:#f8faf9;--ink:#16211d;--ink2:#5b6a64;--line:#e3e9e6;--grid:#e7ebe9;
+  --brand:#0f766e;--brand-ink:#fff;--brand-soft:#e1f2ef;--warn:#b45309;--warn-soft:#fdf1dc;--crit:#dc3c3d;
+  --g1:#257de0;--g2:#f47230;--g3:#00b894;--g4:#f2a600;--g5:#ee7fac;--g6:#008a17;--g7:#6a4ce2;--g8:#ec4647;--gx:#9aa7a1;
+  --shadow:0 1px 2px rgba(16,33,29,.05),0 4px 16px rgba(16,33,29,.05);
+  --radius:14px;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0d1311;--surface:#151c19;--surface2:#1a2320;--ink:#ecf2ef;--ink2:#9db0a8;--line:#26312d;--grid:#26312d;
+  --brand:#2dd4bf;--brand-ink:#06201c;--brand-soft:#12312d;--warn:#f5b04a;--warn-soft:#32280f;--crit:#ff7b7c;
+  --g1:#338ced;--g2:#e76624;--g3:#00a888;--g4:#d28e05;--g5:#e24d8b;--g6:#0aac23;--g7:#9887ef;--g8:#eb6263;--gx:#6f8079;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.3);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  :root[data-theme="auto"]{
+    --bg:#0d1311;--surface:#151c19;--surface2:#1a2320;--ink:#ecf2ef;--ink2:#9db0a8;--line:#26312d;--grid:#26312d;
+    --brand:#2dd4bf;--brand-ink:#06201c;--brand-soft:#12312d;--warn:#f5b04a;--warn-soft:#32280f;--crit:#ff7b7c;
+    --g1:#338ced;--g2:#e76624;--g3:#00a888;--g4:#d28e05;--g5:#e24d8b;--g6:#0aac23;--g7:#9887ef;--g8:#eb6263;--gx:#6f8079;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.3);
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans Thai",system-ui,-apple-system,"Segoe UI",Sarabun,sans-serif;line-height:1.55;font-size:15px}
+button{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+/* sidebar */
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;padding:20px 14px;background:var(--surface);border-right:1px solid var(--line)}
+.brand{display:flex;gap:12px;align-items:center;padding:4px 8px 18px}
+.mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#0f766e,#14b8a6);display:grid;place-items:center;color:#fff;flex:none}
+.brand b{display:block;font-size:15px;line-height:1.25}
+.brand span{font-size:12px;color:var(--ink2)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav .sec{font-size:11px;letter-spacing:.04em;color:var(--ink2);padding:12px 10px 4px}
+.nv{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;padding:9px 10px;border-radius:10px;cursor:pointer;color:var(--ink2);font-weight:500}
+.nv svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nv:hover{background:var(--surface2);color:var(--ink)}
+.nv[aria-current="page"]{background:var(--brand-soft);color:var(--brand);font-weight:600}
+.nv[disabled]{opacity:.55;cursor:not-allowed}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px;padding:8px}
+.status{font-size:12px;color:var(--ink2);display:flex;gap:8px;align-items:flex-start}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gx);margin-top:6px;flex:none}
+.dot.live{background:#16a34a}.dot.snap{background:#d97706}
+.ghost{background:none;border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer;color:var(--ink2);font-size:13px}
+.ghost:hover{background:var(--surface2);color:var(--ink)}
+/* main */
+.main{padding:28px clamp(16px,3vw,40px) 48px;min-width:0;max-width:1280px;width:100%}
+.head{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:6px}
+h1{margin:0;font-size:clamp(22px,2.6vw,30px);font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.lede{margin:6px 0 22px;color:var(--ink2);max-width:80ch}
+.lede b{color:var(--ink);font-weight:600}
+.chip{font-size:12px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;color:var(--ink2)}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin-bottom:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.card h2{margin:0 0 2px;font-size:16px;font-weight:600}
+.card .sub{margin:0 0 14px;color:var(--ink2);font-size:13px}
+.kpi{display:flex;flex-direction:column;gap:2px;position:relative;overflow:hidden}
+.kpi .lab{font-size:13px;color:var(--ink2)}
+.kpi .val{font-size:clamp(28px,3.2vw,38px);font-weight:700;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi .unit{font-size:13px;color:var(--ink2)}
+.kpi i{position:absolute;right:-18px;top:-18px;width:84px;height:84px;border-radius:50%;opacity:.14}
+.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));margin-bottom:16px}
+/* share bar */
+.share{display:flex;gap:2px;height:44px;margin:4px 0 16px}
+.share>div{min-width:3px;cursor:pointer;transition:opacity .15s}
+.share>div:first-child{border-radius:8px 0 0 8px}.share>div:last-child{border-radius:0 8px 8px 0}
+.share.dimmed>div:not(.on){opacity:.3}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 20px}
+.lg{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;font-size:13.5px;cursor:pointer;padding:3px 0}
+.lg i{width:12px;height:12px;border-radius:4px}
+.lg span.n{overflow-wrap:anywhere}
+.lg b{font-variant-numeric:tabular-nums;font-weight:600}
+.lg small{color:var(--ink2);font-weight:400;margin-left:6px}
+/* hbars */
+.hb{display:flex;flex-direction:column;gap:2px}
+.hr{display:grid;grid-template-columns:minmax(110px,36%) 1fr 64px;gap:10px;align-items:center;padding:4px 0;border-radius:8px}
+.hr.pr{grid-template-columns:minmax(110px,34%) 1fr 150px}
+.mt{min-width:560px}
+.hr.click{cursor:pointer}.hr.click:hover{background:var(--surface2)}
+.hr .n{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.hr .tr{position:relative;height:16px}
+.hr .f{height:16px;border-radius:0 5px 5px 0;min-width:2px;transform-origin:left;animation:grow .6s var(--e,cubic-bezier(.2,.7,.2,1)) both}
+.hr .x{font-size:13px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.hr .x.w{color:var(--warn)}
+.hr .th{position:absolute;top:-3px;bottom:-3px;width:0;border-left:2px dashed var(--crit)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.hr .f{animation:none}}
+.axis-note{font-size:12px;color:var(--ink2);margin-top:8px;display:flex;gap:8px;align-items:center}
+.axis-note i{width:0;height:14px;border-left:2px dashed var(--crit)}
+/* group cards */
+.gcards{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-bottom:16px}
+.gc{cursor:pointer;border:1px solid var(--line);text-align:left;background:var(--surface);padding:18px;border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;position:relative}
+.gc:hover{border-color:var(--ink2)}
+.gc[aria-pressed="true"]{outline:2px solid var(--brand);outline-offset:1px}
+.gc .t{display:flex;gap:8px;align-items:center;font-weight:600}
+.gc .t i{width:12px;height:12px;border-radius:4px;flex:none}
+.gc .big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.gc .row{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)}
+.gc .row b{color:var(--ink);font-variant-numeric:tabular-nums}
+.gc .bar{height:6px;background:var(--grid);border-radius:99px;overflow:hidden}
+.gc .bar div{height:100%;border-radius:99px}
+/* checks */
+.checks{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-bottom:16px}
+.ck{display:flex;gap:12px;align-items:flex-start}
+.ck .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;font-weight:700}
+.ck.ok .ic{background:var(--brand-soft);color:var(--brand)}
+.ck.bad .ic{background:var(--warn-soft);color:var(--warn)}
+.ck b{display:block;font-size:20px;line-height:1.2}
+.ck span{font-size:13px;color:var(--ink2)}
+.ck ul{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--ink2)}
+/* table */
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.tools input,.tools select{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-width:0}
+.tools input{flex:1 1 220px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{position:sticky;top:0;background:var(--surface2);font-weight:600;white-space:nowrap;cursor:pointer;user-select:none}
+th[aria-sort]::after{content:" ▲";font-size:10px;color:var(--brand)}
+th[aria-sort="descending"]::after{content:" ▼"}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;white-space:nowrap}
+.tag i{width:9px;height:9px;border-radius:3px}
+.empty{padding:40px 16px;text-align:center;color:var(--ink2)}
+.soonbox{text-align:center;padding:56px 20px}
+.soonbox h2{font-size:20px}
+.foot{margin-top:28px;font-size:12.5px;color:var(--ink2)}
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.18);border-radius:10px;padding:8px 10px;font-size:12.5px;max-width:280px;display:none}
+#tip b{display:block;margin-bottom:2px}
+#tip .m{color:var(--ink2)}
+/* mobile */
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{position:sticky;height:auto;flex-direction:row;align-items:center;padding:8px 10px;gap:8px;z-index:20;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}
+  .brand{padding:0;flex:none}.brand div{display:none}
+  .nav{flex-direction:row;flex:none}.nav .sec{display:none}
+  .nv{white-space:nowrap;padding:8px 12px;width:auto}
+  .side-foot{margin:0 0 0 auto;flex-direction:row;padding:0;flex:none}.status span{display:none}
+  .hr{grid-template-columns:minmax(90px,40%) 1fr 56px}
+  .hr.pr{grid-template-columns:minmax(90px,36%) 1fr 104px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="เมนูหลัก">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-5-3-8-6.5-8-11 4 0 7 1.5 8 5 1-3.5 4-5 8-5 0 4.500-3 8-8 11z"/><path d="M12 15v6"/></svg></div>
+      <div><b>DTAM Training</b><span>ฐานข้อมูลระบบฝึกอบรม</span></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <div class="status" id="status"><i class="dot"></i><span id="statustxt">กำลังโหลดข้อมูล…</span></div>
+      <button class="ghost" id="reload" type="button" title="โหลดข้อมูลจาก Google Sheet อีกครั้ง">↻ รีเฟรชข้อมูล</button>
+      <button class="ghost" id="theme" type="button" title="สลับโหมดสี">◐ โหมดสี</button>
+    </div>
+  </aside>
+  <main class="main" id="main" tabindex="-1"></main>
+</div>
+<div id="tip" role="tooltip"></div>
+<script>
+/* ============ ตั้งค่า (แก้ตรงนี้) ============ */
+const CONFIG = {
+  sheetId: '1Vup3kZlpXZ74mQOTZIqg0RZUEC9VSrmuFV9EEOyPQj4', // ID ของ Google Sheet
+  sheetName: 'Course Map',   // แท็บที่เว็บอ่าน (ต้องมีคอลัมน์: ชื่อหลักสูตร, ชื่อย่อ, กลุ่มหลักสูตร, ครั้ง, คน)
+  asOf: 'พ.ย. 2569',         // ข้อความ "ข้อมูล ณ" ที่แสดงบนหัวหน้า (แก้เองทุกครั้งที่อัปเดต)
+  mooc: { sheetId: '', sheetName: 'Overall', asOf: 'พ.ย. 2569' }, // sheetId ว่าง = ใช้ข้อมูลสรุปที่ฝังไว้ (ดูหมายเหตุ PDPA ใน README ก่อนใส่ ID)
+  highAvgThreshold: 250      // เกณฑ์ "คน/ครั้ง" ที่ถือว่าสูงผิดปกติ (หน้า ตรวจสอบข้อมูล)
+};
+// สีของกลุ่มหลักสูตร: คงที่ตามชื่อกลุ่ม (กลุ่มใหม่จะได้สีถัดไปอัตโนมัติ)
+const GROUP_ORDER = ['การรักษาและวิชาชีพ','นวดไทย','ยาแผนไทยและกัญชา','ดูแลผู้สูงอายุ','วิทยากรและพัฒนาบุคลากร','ภาษาและการสื่อสาร'];
+const SNAPSHOT = [["หลักสูตรการรักษาทางการแพทย์แผนไทยสำหรับเจ้าหน้าที่สถานีอนามัย", "การรักษาฯ สำหรับ จนท.สอ.", "การรักษาและวิชาชีพ", 233, 10902], ["หลักสูตรผู้ช่วยแพทย์แผนไทย 372 ชั่วโมง", "ผู้ช่วยแพทย์แผนไทย 372 ชม.", "การรักษาและวิชาชีพ", 170, 7106], ["หลักสูตรนวดฝ่าเท้าเพื่อสุขภาพ 60 ชม.", "นวดฝ่าเท้า 60 ชม.", "นวดไทย", 157, 4723], ["หลักสูตรการใช้ยาแผนไทยในบัญชียาหลักแห่งชาติ", "ยาแผนไทยในบัญชียาหลักฯ", "ยาแผนไทยและกัญชา", 79, 8532], ["หลักสูตรนวดไทยเพื่อสุขภาพ (150 ชั่วโมง)", "นวดไทยเพื่อสุขภาพ 150 ชม.", "นวดไทย", 69, 1950], ["หลักสูตรนวดไทย 372 ชั่วโมง", "นวดไทย 372 ชม.", "นวดไทย", 53, 1990], ["หลักสูตรการใช้กัญชาทางการแพทย์แผนไทย", "กัญชาทางการแพทย์แผนไทย", "ยาแผนไทยและกัญชา", 13, 7107], ["หลักสูตรการดูแลผู้สูงอายุด้วยการแพทย์แผนไทยและการแพทย์ผสมผสาน(ผู้สูงอายุในชุมชน)", "ดูแลผู้สูงอายุ (ชุมชน)", "ดูแลผู้สูงอายุ", 11, 335], ["หลักสูตรการดูแลผู้สูงอายุด้วยศาสตร์การแพทย์แผนไทย", "ดูแลผู้สูงอายุด้วยศาสตร์แพทย์แผนไทย", "ดูแลผู้สูงอายุ", 10, 410], ["หลักสูตรการใช้กัญชาทางการแพทย์แผนไทยสำหรับสหวิชาชีพ", "กัญชาฯ สำหรับสหวิชาชีพ", "ยาแผนไทยและกัญชา", 9, 2681], ["หลักสูตรการดูแลผู้สูงอายุด้วยการแพทย์แผนไทยและการแพทย์ผสมผสาน(อาสาสมัครสาธารณสุขประจำหมู่บ้าน)", "ดูแลผู้สูงอายุ (อสม.)", "ดูแลผู้สูงอายุ", 9, 452], ["หลักสูตรการใช้กัญชาทางการแพทย์แผนไทย (ต่ออายุ)", "กัญชาฯ (ต่ออายุ)", "ยาแผนไทยและกัญชา", 9, 3189], ["หลักสูตรเสริมสร้างทักษะการสื่อสารภาษาอังกฤษสำหรับผู้ให้บริการนวดไทยรองรับการเข้าสู่ประชาคมอาเซียน", "ภาษาอังกฤษผู้ให้บริการนวด (อาเซียน)", "ภาษาและการสื่อสาร", 7, 318], ["หลักสูตรนวดไทย 800 ชั่วโมง", "นวดไทย 800 ชม.", "นวดไทย", 6, 451], ["หลักสูตรวิทยากรเครือข่ายครูนวดไทย(สาขานวดไทยเพื่อสุขภาพ)", "วิทยากรครูนวดไทย (นวดเพื่อสุขภาพ)", "วิทยากรและพัฒนาบุคลากร", 6, 247], ["หลักสูตรวิชาชีพการแพทย์แผนไทย ประเภทการนวดไทย 1,300 ชั่วโมง", "นวดไทย 1,300 ชม.", "นวดไทย", 6, 360], ["หลักสูตรการอบรมพัฒนาศักยภาพอาจารย์พี่เลี้ยงประจำแหล่งฝึกประสบการณ์วิชาชีพด้านการแพทย์แผนไทย", "อาจารย์พี่เลี้ยงแหล่งฝึก", "วิทยากรและพัฒนาบุคลากร", 5, 149], ["หลักสูตรวิทยากรเครือข่ายครูนวดไทย(สาขานวดไทยราชสำนัก)", "วิทยากรครูนวดไทย (ราชสำนัก)", "วิทยากรและพัฒนาบุคลากร", 4, 457], ["หลักสูตรการดูแลผู้สูงอายุด้วยการแพทย์แผนไทยและการแพทย์ผสมผสาน(ผู้ช่วยแพทย์แผนไทย)", "ดูแลผู้สูงอายุ (ผู้ช่วยแพทย์แผนไทย)", "ดูแลผู้สูงอายุ", 4, 162], ["หลักสูตรวิทยากรเครือข่ายครูนวดไทย(สาขานวดฝ่าเท้า)", "วิทยากรครูนวดไทย (นวดฝ่าเท้า)", "วิทยากรและพัฒนาบุคลากร", 2, 51], ["หลักสูตรวิทยากรครู ก. หลักสูตรเสริมสร้างทักษะการสื่อสารภาษาอังกฤษสำหรับบุคลากรวิชาชีพด้านการแพทย์แผนไทย", "วิทยากรครู ก. ภาษาอังกฤษ", "ภาษาและการสื่อสาร", 2, 86], ["หลักสูตรการดูแลผู้สูงอายุด้วยการแพทย์แผนไทยและการแพทย์ผสมผสาน(สหวิชาชีพ)", "ดูแลผู้สูงอายุ (สหวิชาชีพ)", "ดูแลผู้สูงอายุ", 2, 67], ["หลักสูตรนวดแผนไทยสำหรับแพทย์แผนปัจจุบัน", "นวดแผนไทยสำหรับแพทย์แผนปัจจุบัน", "นวดไทย", 2, 75], ["หลักสูตรการดูแลผู้สูงอายุด้วยการแพทย์แผนไทยและการแพทย์ผสมผสาน(แพทย์แผนไทย)", "ดูแลผู้สูงอายุ (แพทย์แผนไทย)", "ดูแลผู้สูงอายุ", 2, 116], ["หลักสูตรพัฒนาทักษะด้านการสื่อสารภาษาต่างประเทศสำหรับผู้ให้บริการนวดไทย (ภาษาอังกฤษ)", "ภาษาอังกฤษผู้ให้บริการนวดไทย", "ภาษาและการสื่อสาร", 2, null], ["หลักสูตรการแพทย์แผนไทย สาขาเวชกรรมไทย", "เวชกรรมไทย", "การรักษาและวิชาชีพ", 1, 20], ["หลักสูตรนวดน้ำมันตามธาตุเจ้าเรือน", "นวดน้ำมันตามธาตุเจ้าเรือน", "นวดไทย", 1, 21], ["หลักสูตรผู้ช่วยแพทย์แผนไทย 372 ชั่วโมง (ต่อยอดนวดไทย 300 ชั่วโมง)", "ผู้ช่วยแพทย์แผนไทย (ต่อยอดนวด 300 ชม.)", "การรักษาและวิชาชีพ", 1, 24], ["หลักสูตรการบูรณาการการแพทย์แผนไทยกับการดูแลผู้ป่วยแบบประคับประคองและระยะท้าย", "ดูแลผู้ป่วยประคับประคอง", "การรักษาและวิชาชีพ", 1, 266], ["หลักสูตรเวชปฏิบัติของแพทย์แผนไทยเพื่อปฏิบัติงานในทีมผู้ให้บริการสุขภาพปฐมภูมิ", "เวชปฏิบัติปฐมภูมิ", "การรักษาและวิชาชีพ", 1, 59], ["หลักสูตรเพิ่มพูนทักษะการใช้กัญชาทางการแพทย์แผนไทย", "เพิ่มพูนทักษะกัญชาฯ", "ยาแผนไทยและกัญชา", 1, 267], ["หลักสูตรพัฒนาทักษะให้บริการนวดไทยด้านการสื่อสารภาษาอังกฤษและอาเซียน (ภาษามลายู)", "ภาษาอังกฤษและมลายู (นวดไทย)", "ภาษาและการสื่อสาร", 1, 37], ["หลักสูตรการแพทย์แผนไทย สาขาเภสัชกรรมไทย", "เภสัชกรรมไทย", "การรักษาและวิชาชีพ", 1, 17], ["หลักสูตรเพิ่มพูนทักษะด้านวิทยาศาสตร์สุขภาพการนวดไทย (150 ชั่วโมง)", "เพิ่มพูนทักษะนวดไทย 150 ชม.", "นวดไทย", 1, 77], ["หลักสูตรการอบรมเชิงปฏิบัติการพัฒนาบุคลากรสู่การเป็นผู้นำของกรมการแพทย์แผนไทยและการแพทย์ทางเลือก (Smart DTAM Leader)", "Smart DTAM Leader", "วิทยากรและพัฒนาบุคลากร", 1, 45]];
+const MOOC_SNAPSHOT = [[1, "หลักสูตรการดูแลผู้ป่วยระยะกลางโรคหลอดเลือดสมองด้วยการแพทย์แผนไทยแบบบูรณาการ (ภาคทฤษฏี)", 2618, 1613], [2, "หลักสูตร \"การนวดไทย ยืดเหยียดเฉพาะทาง 7 ด้าน\" สำหรับผู้ช่วยแพทย์แผนไทย แพทย์แผนไทย และแพทย์แผนไทยประยุกต์", 2297, 656], [3, "การดูแลผู้ป่วยโรคไม่ติดต่อเรื้อรังด้วยการแพทย์แผนไทย", 971, 673], [4, "การดูแลผู้ป่วยยาเสพติด ที่ไม่มีอาการทางจิตเวชแบบบูรณาการด้วยศาสตร์การแพทย์แผนไทยและการแพทย์ทางเลือก", 956, 0], [5, "แนวทางการเตรียมเครื่องยาไทย สำหรับปรุงยาเฉพาะราย และการควบคุมคุณภาพ วัตถุดิบสมุนไพร", 856, 0], [6, "การดูแลผู้ป่วยโรคสะเก็ดเงินตามศาสตร์การแพทย์แผนไทย", 798, 0], [7, "หลักสูตรการเพิ่มพูนทักษะผู้ให้บริการนวดไทย ตามหลักการฮาลาล", 636, 116], [8, "การอบรมหลักสูตรเกณฑ์การประเมินมาตรฐานโรงพยาบาลส่งเสริมและสนับสนุนการแพทย์แผนโทยและการแพทย์ทางเลือก (รพ.สส.พท.) ฉบับปรับปรุง 2568", 465, 0], [9, "หลักสูตรการนวดไทยสำหรับนักกีฬา 150 ชั่วโมง", 406, 0], [10, "หลักสูตรการนวดไทย ยืดเหยียดเฉพาะทาง 7 ด้าน 12 ชม. สำหรับผู้ให้บริการนวดไทยเพื่อสุขภาพ 150 ชม.", 372, 9], [11, "หลักสูตรการแพทย์พื้นบ้านไทย : การขิดเส้น", 6, 0], [12, "หลักสูตรผู้ช่วยแพทย์แผนไทย 372 ชั่วโมง", 5, 0], [13, "หลักสูตรวิชาชีพการแพทย์แผนไทย ประเภทการนวดไทย (1,300 ชั่วโมง)", 5, 0], [14, "หลักสูตรนวดไทยโพธิ์-ล้านนา", 4, 0]]; // [ลำดับ, ชื่อหลักสูตร, ผู้เรียนทั้งหมด, เรียนจบ] จากแท็บ Overall (ข้อมูลสรุป ไม่มีข้อมูลรายบุคคล)
+const MOOC_SHORT = {1:'ผู้ป่วยระยะกลางโรคหลอดเลือดสมอง (ทฤษฎี)',2:'นวดไทย ยืดเหยียดเฉพาะทาง 7 ด้าน (วิชาชีพ)',3:'ดูแลผู้ป่วยโรคไม่ติดต่อเรื้อรัง',4:'ดูแลผู้ป่วยยาเสพติด (ไม่มีอาการจิตเวช)',5:'เตรียมเครื่องยาไทย + ควบคุมคุณภาพ',6:'ดูแลผู้ป่วยสะเก็ดเงิน',7:'เพิ่มพูนทักษะนวดไทย ตามหลักฮาลาล',8:'เกณฑ์ประเมิน รพ.สส.พท. ฉบับปรับปรุง 2568',9:'นวดไทยสำหรับนักกีฬา 150 ชม.',10:'นวดไทย ยืดเหยียด 7 ด้าน 12 ชม. (150 ชม.)',11:'การแพทย์พื้นบ้านไทย: การขิดเส้น',12:'ผู้ช่วยแพทย์แผนไทย 372 ชม.',13:'วิชาชีพนวดไทย 1,300 ชม.',14:'นวดไทยโพธิ์-ล้านนา'}; // ข้อมูลสำรอง กรณีโหลดจาก Sheet ไม่ได้: [ชื่อเต็ม, ชื่อย่อ, กลุ่ม, ครั้ง, คน]
+
+/* ============ เครื่องมือเล็ก ๆ ============ */
+const $ = (s, r = document) => r.querySelector(s);
+const nf = new Intl.NumberFormat('en-US');
+const fmt = n => n == null ? '–' : nf.format(Math.round(n));
+const pct = (a, b) => b ? (a / b * 100).toFixed(1) + '%' : '–';
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in (props || {})) {
+    const v = props[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'style') e.style.cssText = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+}
+function svgIcon(d) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); s.append(p); return s;
+}
+const tip = $('#tip');
+function showTip(ev, title, lines) {
+  tip.replaceChildren(h('b', null, title), ...lines.map(l => h('div', { class: 'm' }, l)));
+  tip.style.display = 'block';
+  const pad = 14, w = tip.offsetWidth, hh = tip.offsetHeight;
+  let x = ev.clientX + pad, y = ev.clientY + pad;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - pad;
+  if (y + hh > innerHeight - 8) y = ev.clientY - hh - pad;
+  tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px';
+}
+const hideTip = () => { tip.style.display = 'none'; };
+function hover(el, title, lines) {
+  el.addEventListener('mousemove', e => showTip(e, title, lines));
+  el.addEventListener('mouseleave', hideTip);
+  el.addEventListener('focus', () => { const r = el.getBoundingClientRect(); showTip({ clientX: r.left + 20, clientY: r.top }, title, lines); });
+  el.addEventListener('blur', hideTip);
+}
+
+/* ============ ข้อมูล ============ */
+const state = { mooc: { rows: [], source: 'snapshot', err: null }, rows: [], source: 'snapshot', loadedAt: null, err: null, group: null, route: 'overview', sort: { key: 'people', dir: -1 }, q: '', tgroup: '' };
+const extra = [];
+function groupColor(g) {
+  let i = GROUP_ORDER.indexOf(g);
+  if (i < 0) { let j = extra.indexOf(g); if (j < 0) { extra.push(g); j = extra.length - 1; } i = GROUP_ORDER.length + j; }
+  return i < 8 ? `var(--g${i + 1})` : 'var(--gx)';
+}
+function num(v) {
+  if (v == null) return null;
+  const s = String(v).replace(/[,\s]/g, '');
+  if (s === '' || s === '-' || s === '–') return null;
+  const n = Number(s); return Number.isFinite(n) ? n : null;
+}
+function parseCSV(t) {
+  const rows = []; let r = [], f = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { r.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; r.push(f); rows.push(r); r = []; f = ''; }
+    else f += c;
+  }
+  if (f !== '' || r.length) { r.push(f); rows.push(r); }
+  return rows;
+}
+function fromTable(table) {
+  const head = table[0].map(x => String(x).trim());
+  const find = (k, d) => { const i = head.findIndex(x => x.includes(k)); return i >= 0 ? i : d; };
+  const ci = { name: find('ชื่อหลักสูตร', 0), short: find('ชื่อย่อ', 1), group: find('กลุ่ม', 2), sessions: find('ครั้ง', 3), people: find('คน', 4) };
+  const out = [];
+  for (const r of table.slice(1)) {
+    const name = (r[ci.name] || '').trim(); if (!name) continue;
+    const sessions = num(r[ci.sessions]); if (sessions == null) continue;
+    out.push({ name, short: (r[ci.short] || '').trim() || name, group: (r[ci.group] || '').trim() || 'ไม่ระบุกลุ่ม', sessions, people: num(r[ci.people]) });
+  }
+  if (!out.length) throw new Error('ไม่พบแถวข้อมูลที่อ่านได้ในแท็บ ' + CONFIG.sheetName);
+  return out;
+}
+async function load() {
+  state.err = null;
+  const mp = loadMooc();
+  try {
+    const url = `https://docs.google.com/spreadsheets/d/${CONFIG.sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(CONFIG.sheetName)}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = await res.text();
+    if (text.trim().startsWith('<')) throw new Error('Sheet ยังไม่เปิดให้ดูด้วยลิงก์');
+    state.rows = fromTable(parseCSV(text)); state.source = 'live'; state.loadedAt = new Date();
+  } catch (e) {
+    state.err = e.message || String(e);
+    state.rows = fromTable([['ชื่อหลักสูตร','ชื่อย่อ','กลุ่ม','ครั้ง','คน'], ...SNAPSHOT]); state.source = 'snapshot';
+  }
+  await mp; paintStatus(); render();
+}
+function paintStatus() {
+  const live = state.source === 'live';
+  $('#status .dot').className = 'dot ' + (live ? 'live' : 'snap');
+  $('#statustxt').textContent = live
+    ? `เชื่อมกับ Google Sheet แล้ว · โหลดเมื่อ ${state.loadedAt.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}`
+    : 'ใช้ข้อมูลสำรองที่ฝังไว้ (ยังเชื่อม Google Sheet ไม่ได้)';
+  $('#status').title = state.err || '';
+}
+const derive = rows => {
+  const tot = { courses: rows.length, sessions: 0, people: 0 };
+  const gm = new Map();
+  for (const r of rows) {
+    tot.sessions += r.sessions; tot.people += r.people || 0;
+    const g = gm.get(r.group) || { group: r.group, courses: 0, sessions: 0, people: 0, rows: [] };
+    g.courses++; g.sessions += r.sessions; g.people += r.people || 0; g.rows.push(r); gm.set(r.group, g);
+  }
+  const groups = [...gm.values()].sort((a, b) => b.people - a.people);
+  tot.avg = tot.sessions ? tot.people / tot.sessions : 0;
+  return { tot, groups };
+};
+
+/* ============ ชิ้นส่วนกราฟ ============ */
+function hbars(items, o = {}) {
+  const max = o.max || Math.max(1, ...items.map(i => i.value || 0));
+  const box = h('div', { class: 'hb', role: 'img', 'aria-label': o.label || 'กราฟแท่ง' });
+  items.forEach((it, idx) => {
+    const row = h('div', { class: 'hr' + (o.click ? ' click' : ''), tabindex: o.click ? 0 : null });
+    const f = h('div', { class: 'f', style: `width:${(it.value || 0) / max * 100}%;background:${it.color};animation-delay:${idx * 25}ms` });
+    const tr = h('div', { class: 'tr' }, f);
+    if (o.threshold != null) tr.append(h('div', { class: 'th', style: `left:${Math.min(100, o.threshold / max * 100)}%` }));
+    row.append(h('div', { class: 'n' }, it.label), tr, h('div', { class: 'x' + (it.warn ? ' w' : '') }, it.warn ? '⚠ ' : '', it.value == null ? 'ไม่มีข้อมูล' : fmt(it.value) + (o.suffix || '')));
+    hover(row, it.full || it.label, it.lines || [`${fmt(it.value)} ${o.unit || ''}`]);
+    if (o.click) { row.addEventListener('click', () => o.click(it)); row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); o.click(it); } }); }
+    box.append(row);
+  });
+  return box;
+}
+function shareBar(groups, tot, onPick) {
+  const bar = h('div', { class: 'share', role: 'img', 'aria-label': 'สัดส่วนผู้เข้าอบรมแยกตามกลุ่มหลักสูตร' });
+  const legend = h('div', { class: 'legend' });
+  groups.forEach(g => {
+    const c = groupColor(g.group);
+    const seg = h('div', { style: `flex:${Math.max(g.people, 1)} 1 0;background:${c}` });
+    const lg = h('div', { class: 'lg', tabindex: 0 }, h('i', { style: `background:${c}` }), h('span', { class: 'n' }, g.group), h('b', null, fmt(g.people), h('small', null, pct(g.people, tot.people))));
+    const on = v => { bar.classList.toggle('dimmed', v); seg.classList.toggle('on', v); };
+    for (const t of [seg, lg]) { t.addEventListener('mouseenter', () => on(true)); t.addEventListener('mouseleave', () => on(false)); t.addEventListener('click', () => onPick(g.group)); }
+    hover(seg, g.group, [`${fmt(g.people)} คน (${pct(g.people, tot.people)})`, `${fmt(g.sessions)} ครั้ง · ${g.courses} หลักสูตร`]);
+    bar.append(seg); legend.append(lg);
+  });
+  return h('div', null, bar, legend);
+}
+const kpi = (lab, val, unit, color) => h('div', { class: 'card kpi' }, h('i', { style: `background:${color}` }), h('div', { class: 'lab' }, lab), h('div', { class: 'val' }, val), h('div', { class: 'unit' }, unit));
+const pageHead = (title, lede, chipText) => [
+  h('div', { class: 'head' }, h('h1', null, title), h('span', { class: 'chip' }, chipText || ('ข้อมูล ณ ' + CONFIG.asOf))),
+  h('p', { class: 'lede' }, lede)
+];
+const courseItem = (r, key, extraLines = []) => ({
+  label: r.short, full: r.name, value: r[key], color: groupColor(r.group),
+  lines: [r.group, `${fmt(r.sessions)} ครั้ง · ${r.people == null ? 'ไม่มีข้อมูลจำนวนคน' : fmt(r.people) + ' คน'}`, ...extraLines]
+});
+function goGroup(g) { state.group = g; go('groups'); }
+
+/* ============ หน้าต่าง ๆ (เพิ่มหน้าใหม่ที่ PAGES ด้านล่าง) ============ */
+function pageOverview(root) {
+  const { tot, groups } = derive(state.rows);
+  const top = groups[0], best = [...state.rows].sort((a, b) => (b.people || 0) - (a.people || 0))[0];
+  root.append(...pageHead('ภาพรวมการฝึกอบรม',
+    h('span', null, 'กลุ่ม', h('b', null, top.group), 'มีผู้เข้าอบรมมากที่สุด ', h('b', null, fmt(top.people) + ' คน'), ` (${pct(top.people, tot.people)} ของทั้งหมด) และหลักสูตรที่มีผู้เข้าอบรมสูงสุดคือ `, h('b', null, best.short), ` (${fmt(best.people)} คน)`)));
+  root.append(h('div', { class: 'grid kpis' },
+    kpi('จำนวนหลักสูตร', fmt(tot.courses), 'หลักสูตร', 'var(--g1)'),
+    kpi('จำนวนครั้งที่จัดอบรม', fmt(tot.sessions), 'ครั้ง', 'var(--g2)'),
+    kpi('ผู้เข้าอบรมทั้งหมด', fmt(tot.people), 'คน (นับตามการเข้าอบรม)', 'var(--g3)'),
+    kpi('เฉลี่ยผู้เข้าอบรมต่อครั้ง', tot.avg.toFixed(1), 'คน / ครั้ง', 'var(--g5)')));
+  root.append(h('div', { class: 'card', style: 'margin-bottom:16px' }, h('h2', null, 'สัดส่วนผู้เข้าอบรมตามกลุ่มหลักสูตร'), h('p', { class: 'sub' }, 'คลิกเพื่อดูรายละเอียดของกลุ่ม'), shareBar(groups, tot, goGroup)));
+  const byP = [...state.rows].filter(r => r.people != null).sort((a, b) => b.people - a.people).slice(0, 10);
+  const byS = [...state.rows].sort((a, b) => b.sessions - a.sessions).slice(0, 10);
+  root.append(h('div', { class: 'grid two' },
+    h('div', { class: 'card' }, h('h2', null, '10 หลักสูตรที่มีผู้เข้าอบรมสูงสุด'), h('p', { class: 'sub' }, 'หน่วย: คน · สีตามกลุ่มหลักสูตร'), hbars(byP.map(r => courseItem(r, 'people')), { unit: 'คน', label: '10 หลักสูตรผู้เข้าอบรมสูงสุด' })),
+    h('div', { class: 'card' }, h('h2', null, '10 หลักสูตรที่จัดบ่อยที่สุด'), h('p', { class: 'sub' }, 'หน่วย: ครั้ง'), hbars(byS.map(r => courseItem(r, 'sessions')), { unit: 'ครั้ง', label: '10 หลักสูตรที่จัดบ่อยที่สุด' }))));
+  root.append(h('p', { class: 'foot' }, '"คน" คือจำนวนการเข้าอบรม ผู้เรียนคนเดียวที่เข้าหลายหลักสูตรจะถูกนับซ้ำ ไม่ใช่จำนวนผู้เรียนที่ไม่ซ้ำกัน'));
+}
+function pageGroups(root) {
+  const { tot, groups } = derive(state.rows);
+  if (state.group && !groups.find(g => g.group === state.group)) state.group = null;
+  root.append(...pageHead('กลุ่มหลักสูตร', 'เลือกกลุ่มเพื่อดูหลักสูตรภายในกลุ่ม เรียงตามจำนวนผู้เข้าอบรม'));
+  const cards = h('div', { class: 'grid gcards' });
+  groups.forEach(g => {
+    const c = groupColor(g.group);
+    const b = h('button', { class: 'gc', type: 'button', 'aria-pressed': String(state.group === g.group) },
+      h('div', { class: 't' }, h('i', { style: `background:${c}` }), g.group),
+      h('div', { class: 'big' }, fmt(g.people), h('span', { style: 'font-size:13px;font-weight:400;color:var(--ink2)' }, ' คน')),
+      h('div', { class: 'bar' }, h('div', { style: `width:${g.people / tot.people * 100}%;background:${c}` })),
+      h('div', { class: 'row' }, h('span', null, 'สัดส่วน'), h('b', null, pct(g.people, tot.people))),
+      h('div', { class: 'row' }, h('span', null, 'จัดอบรม'), h('b', null, fmt(g.sessions) + ' ครั้ง')),
+      h('div', { class: 'row' }, h('span', null, 'หลักสูตร'), h('b', null, g.courses)));
+    b.addEventListener('click', () => { state.group = state.group === g.group ? null : g.group; render(); });
+    cards.append(b);
+  });
+  root.append(cards);
+  const sel = state.group ? groups.find(g => g.group === state.group) : null;
+  const rows = (sel ? sel.rows : state.rows).filter(r => r.people != null).sort((a, b) => b.people - a.people);
+  root.append(h('div', { class: 'card' },
+    h('h2', null, sel ? `หลักสูตรในกลุ่ม "${sel.group}"` : 'ทุกหลักสูตร (เลือกกลุ่มด้านบนเพื่อกรอง)'),
+    h('p', { class: 'sub' }, `ผู้เข้าอบรม (คน) · ${rows.length} หลักสูตร`),
+    hbars(rows.map(r => courseItem(r, 'people')), { unit: 'คน', label: 'ผู้เข้าอบรมรายหลักสูตร' })));
+}
+function pageQuality(root) {
+  const T = CONFIG.highAvgThreshold, rows = state.rows;
+  const noPeople = rows.filter(r => r.sessions > 0 && !r.people);
+  const high = rows.filter(r => r.people && r.sessions && r.people / r.sessions > T);
+  const noGroup = rows.filter(r => r.group === 'ไม่ระบุกลุ่ม');
+  const ck = (ok, n, label, list) => h('div', { class: 'card ck ' + (ok ? 'ok' : 'bad') }, h('div', { class: 'ic' }, ok ? '✓' : '!'),
+    h('div', null, h('b', null, n), h('span', null, label), list.length ? h('ul', null, list.slice(0, 5).map(r => h('li', null, r.short))) : null));
+  root.append(...pageHead('ตรวจสอบข้อมูล', `จุดที่ควรตรวจก่อนนำเสนอ เกณฑ์ "คน/ครั้ง" สูงผิดปกติตั้งไว้ที่ ${T} คน (แก้ได้ที่ CONFIG.highAvgThreshold)`));
+  root.append(h('div', { class: 'grid checks' },
+    ck(!noPeople.length, noPeople.length + ' หลักสูตร', 'จัดอบรมแล้วแต่ไม่มีจำนวนผู้เข้าอบรม', noPeople),
+    ck(!high.length, high.length + ' หลักสูตร', `คน/ครั้งเกิน ${T} (อาจเป็นการอบรมออนไลน์ขนาดใหญ่หรือกรอกซ้ำ)`, high),
+    ck(!noGroup.length, noGroup.length + ' หลักสูตร', 'ยังไม่ได้กำหนดกลุ่มหลักสูตรใน Course Map', noGroup)));
+  const items = rows.filter(r => r.people && r.sessions).map(r => ({ r, v: r.people / r.sessions })).sort((a, b) => b.v - a.v).slice(0, 12)
+    .map(({ r, v }) => ({ ...courseItem(r, 'people', [`เฉลี่ย ${v.toFixed(0)} คน/ครั้ง`]), value: Math.round(v), warn: v > T }));
+  const max = Math.max(T * 1.15, ...items.map(i => i.value));
+  root.append(h('div', { class: 'card' }, h('h2', null, 'ขนาดรุ่นเฉลี่ย (คนต่อครั้ง) — 12 หลักสูตรสูงสุด'), h('p', { class: 'sub' }, 'เส้นประคือเกณฑ์ที่ตั้งไว้ · ⚠ คือเกินเกณฑ์'),
+    hbars(items, { max, threshold: T, unit: 'คน/ครั้ง', label: 'ขนาดรุ่นเฉลี่ยต่อครั้ง' }),
+    h('div', { class: 'axis-note' }, h('i'), `เกณฑ์ ${T} คน/ครั้ง`)));
+}
+function pageTable(root) {
+  root.append(...pageHead('รายการหลักสูตร', 'ค้นหา กรอง และเรียงลำดับได้ ดาวน์โหลดเป็น CSV ได้'));
+  const groups = [...new Set(state.rows.map(r => r.group))];
+  const q = h('input', { type: 'search', placeholder: 'ค้นหาชื่อหลักสูตร…', 'aria-label': 'ค้นหาหลักสูตร', value: state.q });
+  const gs = h('select', { 'aria-label': 'กรองตามกลุ่ม' }, h('option', { value: '' }, 'ทุกกลุ่ม'), groups.map(g => h('option', { value: g, selected: g === state.tgroup }, g)));
+  const dl = h('button', { class: 'ghost', type: 'button' }, '⬇ ดาวน์โหลด CSV');
+  const wrap = h('div', { class: 'tw' });
+  const cols = [['short', 'หลักสูตร'], ['group', 'กลุ่ม'], ['sessions', 'ครั้ง', 1], ['people', 'คน', 1]];
+  const view = () => {
+    let rs = state.rows.filter(r => (!state.tgroup || r.group === state.tgroup) && (!state.q || (r.name + r.short).toLowerCase().includes(state.q.toLowerCase())));
+    const { key, dir } = state.sort;
+    rs = rs.sort((a, b) => { const x = a[key], y = b[key]; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'string' ? x.localeCompare(y, 'th') : x - y) * dir; });
+    return rs;
+  };
+  const paint = () => {
+    const rs = view();
+    const thead = h('thead', null, h('tr', null, cols.map(([k, l, n]) => {
+      const th = h('th', { class: n ? 'num' : '', tabindex: 0, 'aria-sort': state.sort.key === k ? (state.sort.dir > 0 ? 'ascending' : 'descending') : null }, l);
+      const t = () => { state.sort = { key: k, dir: state.sort.key === k ? -state.sort.dir : (n ? -1 : 1) }; paint(); };
+      th.addEventListener('click', t); th.addEventListener('keydown', e => { if (e.key === 'Enter') t(); }); return th;
+    })));
+    const tb = h('tbody', null, rs.map(r => { const tr = h('tr', null,
+      h('td', null, h('div', null, r.short), h('div', { style: 'font-size:12px;color:var(--ink2)' }, r.name === r.short ? '' : r.name)),
+      h('td', null, h('span', { class: 'tag' }, h('i', { style: `background:${groupColor(r.group)}` }), r.group)),
+      h('td', { class: 'num' }, fmt(r.sessions)), h('td', { class: 'num' }, r.people == null ? 'ไม่มีข้อมูล' : fmt(r.people))); return tr; }));
+    wrap.replaceChildren(rs.length ? h('table', null, thead, tb) : h('div', { class: 'empty' }, 'ไม่พบหลักสูตรที่ตรงกับเงื่อนไข'));
+    cnt.textContent = `${rs.length} จาก ${state.rows.length} หลักสูตร`;
+  };
+  const cnt = h('span', { class: 'chip', style: 'align-self:center' });
+  q.addEventListener('input', () => { state.q = q.value; paint(); });
+  gs.addEventListener('change', () => { state.tgroup = gs.value; paint(); });
+  dl.addEventListener('click', () => {
+    const safe = v => { const s = v == null ? '' : String(v); return '"' + (/^[=+\-@]/.test(s) ? "'" + s : s).replace(/"/g, '""') + '"'; };
+    const csv = '﻿' + ['ชื่อหลักสูตร,ชื่อย่อ,กลุ่มหลักสูตร,ครั้ง,คน', ...view().map(r => [r.name, r.short, r.group, r.sessions, r.people].map(safe).join(','))].join('\n');
+    const a = h('a', { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })), download: 'dtam-courses.csv' }); document.body.append(a); a.click(); a.remove();
+  });
+  root.append(h('div', { class: 'tools' }, q, gs, cnt, dl), wrap); paint();
+}
+
+/* ===== DTAM MOOC (ITTM): อ่านเฉพาะแท็บสรุป (Overall) ห้ามชี้ไปไฟล์ที่เปิดแชร์แล้วมีแท็บรายชื่อผู้เรียน ===== */
+function moocRows(list) {
+  const out = list.map(([no, name, learners, completed]) => {
+    const nm = String(name).replace(/แผนโทย/g, 'แผนไทย').trim();
+    return { no, name: nm, short: MOOC_SHORT[no] || nm, learners, completed };
+  }).filter(r => r.learners != null);
+  if (!out.length) throw new Error('ไม่พบแถวข้อมูล MOOC ที่อ่านได้');
+  return out;
+}
+function moocFromTable(t) {
+  const hi = t.findIndex(r => r.some(c => String(c).includes('ชื่อหลักสูตร')) && r.some(c => String(c).includes('จำนวนผู้เรียน')));
+  if (hi < 0) throw new Error('ไม่พบหัวตารางในแท็บ ' + CONFIG.mooc.sheetName);
+  const hd = t[hi].map(x => String(x).trim()), f = k => hd.findIndex(x => x.includes(k));
+  const ci = { no: f('No'), name: f('ชื่อหลักสูตร'), l: f('จำนวนผู้เรียน'), c: f('เรียนจบ') };
+  const list = [];
+  t.slice(hi + 1).forEach((r, i) => {
+    const name = (r[ci.name] || '').trim(), l = num(r[ci.l]); if (!name || l == null) return;
+    list.push([num(r[ci.no]) || i + 1, name, l, num(r[ci.c]) || 0]);
+  });
+  return moocRows(list);
+}
+async function loadMooc() {
+  const m = state.mooc; m.err = null;
+  try {
+    if (!CONFIG.mooc.sheetId) throw new Error('ยังไม่ได้ตั้งค่า sheetId');
+    const res = await fetch(`https://docs.google.com/spreadsheets/d/${CONFIG.mooc.sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(CONFIG.mooc.sheetName)}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = await res.text(); if (text.trim().startsWith('<')) throw new Error('Sheet ยังไม่เปิดให้ดูด้วยลิงก์');
+    m.rows = moocFromTable(parseCSV(text)); m.source = 'live';
+  } catch (e) { m.err = e.message; m.rows = moocRows(MOOC_SNAPSHOT); m.source = 'snapshot'; }
+}
+function progressBars(items) {
+  const max = Math.max(1, ...items.map(i => i.total));
+  const box = h('div', { class: 'hb', role: 'img', 'aria-label': 'ผู้เรียนทั้งหมดและผู้เรียนจบรายหลักสูตร' });
+  items.forEach((it, idx) => {
+    const row = h('div', { class: 'hr pr', tabindex: 0 },
+      h('div', { class: 'n' }, it.label),
+      h('div', { class: 'tr' }, h('div', { class: 'f', style: `width:${it.total / max * 100}%;background:color-mix(in srgb,var(--g1) 24%,transparent);animation-delay:${idx * 25}ms` }),
+        h('div', { class: 'f', style: `position:absolute;left:0;top:0;width:${it.done / max * 100}%;background:var(--g1);animation-delay:${idx * 25 + 120}ms` })),
+      h('div', { class: 'x' + (it.done === 0 ? ' w' : '') }, it.done === 0 ? '⚠ ' : '', fmt(it.done), h('span', { style: 'font-weight:400;color:var(--ink2)' }, ' / ' + fmt(it.total))));
+    hover(row, it.full, [`ผู้เรียนทั้งหมด ${fmt(it.total)} คน`, `เรียนจบ/สอบผ่าน ${fmt(it.done)} คน (${pct(it.done, it.total)})`]);
+    box.append(row);
+  });
+  return box;
+}
+function pageMooc(root) {
+  const m = state.mooc, rows = m.rows;
+  const tot = rows.reduce((a, r) => ({ l: a.l + r.learners, c: a.c + r.completed }), { l: 0, c: 0 });
+  const byL = [...rows].sort((a, b) => b.learners - a.learners);
+  const zero = rows.filter(r => r.learners > 0 && r.completed === 0);
+  const hasC = rows.filter(r => r.completed > 0).sort((a, b) => b.completed / b.learners - a.completed / a.learners);
+  const best = hasC.find(r => r.learners >= 100);
+  root.append(...pageHead('DTAM MOOC · หลักสูตรออนไลน์ (สถาบันการแพทย์แผนไทย)',
+    h('span', null, 'ผู้เรียนทั้งหมด ', h('b', null, fmt(tot.l) + ' คน'), ' เรียนจบ/สอบผ่าน ', h('b', null, fmt(tot.c) + ' คน'), ` (${pct(tot.c, tot.l)}) · หลักสูตร`, h('b', null, byL[0].short), 'มีผู้เรียนมากที่สุด', best ? h('span', null, ` และ`, h('b', null, best.short), `มีอัตราเรียนจบสูงสุดในหลักสูตรที่มีผู้เรียนเกิน 100 คน (${pct(best.completed, best.learners)})`) : null),
+    'ข้อมูล ณ ' + CONFIG.mooc.asOf));
+  root.append(h('div', { class: 'grid kpis' },
+    kpi('จำนวนหลักสูตร', fmt(rows.length), 'หลักสูตร', 'var(--g1)'),
+    kpi('ผู้เรียนทั้งหมด', fmt(tot.l), 'คน (ลงทะเบียนเรียน)', 'var(--g2)'),
+    kpi('เรียนจบ/สอบผ่าน', fmt(tot.c), 'คน', 'var(--g3)'),
+    kpi('อัตราเรียนจบรวม', pct(tot.c, tot.l), `เรียนจบ ÷ ผู้เรียนทั้งหมด`, 'var(--g5)')));
+  root.append(h('div', { class: 'card', style: 'margin-bottom:16px' },
+    h('h2', null, 'ผู้เรียนทั้งหมด และผู้เรียนจบ/สอบผ่าน รายหลักสูตร'),
+    h('p', { class: 'sub' }, 'แท่งจาง = ผู้เรียนทั้งหมด · แท่งเข้ม = เรียนจบ/สอบผ่าน · ⚠ = ยังไม่มีผู้เรียนจบ (หน่วย: คน)'),
+    progressBars(byL.map(r => ({ label: r.short, full: r.name, total: r.learners, done: r.completed })))));
+  root.append(h('div', { class: 'grid two' },
+    h('div', { class: 'card' }, h('h2', null, 'อัตราการเรียนจบ (เฉพาะหลักสูตรที่มีผู้เรียนจบ)'), h('p', { class: 'sub' }, 'หน่วย: ร้อยละของผู้เรียนทั้งหมด'),
+      hbars(hasC.map(r => ({ label: r.short, full: r.name, value: +(r.completed / r.learners * 100).toFixed(1), color: 'var(--g1)', lines: [`${fmt(r.completed)} จาก ${fmt(r.learners)} คน`] })), { max: 100, suffix: '%', unit: '%', label: 'อัตราการเรียนจบรายหลักสูตร' })),
+    h('div', { class: 'card ck ' + (zero.length ? 'bad' : 'ok'), style: 'align-items:flex-start' }, h('div', { class: 'ic' }, zero.length ? '!' : '✓'),
+      h('div', null, h('b', null, `${zero.length} หลักสูตรยังไม่มีผู้เรียนจบ`),
+        h('span', null, `รวมผู้เรียน ${fmt(zero.reduce((a, r) => a + r.learners, 0))} คน อาจเป็นหลักสูตรใหม่ ยังไม่เปิดสอบ หรือยังไม่ได้บันทึกผลการเรียนจบ ควรตรวจสอบกับผู้ดูแลระบบ MOOC ก่อนสรุปว่าอัตราเรียนจบเป็น 0`),
+        h('ul', null, zero.map(r => h('li', null, `${r.short} (${fmt(r.learners)} คน)`)))))));
+  const tb = h('tbody', null, byL.map(r => h('tr', null, h('td', null, r.name), h('td', { class: 'num' }, fmt(r.learners)), h('td', { class: 'num' }, fmt(r.completed)), h('td', { class: 'num' }, pct(r.completed, r.learners)))));
+  root.append(h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'ตารางสรุปรายหลักสูตร'), h('div', { class: 'tw', style: 'margin-top:10px' },
+    h('table', { class: 'mt' }, h('thead', null, h('tr', null, h('th', null, 'หลักสูตร'), h('th', { class: 'num' }, 'ผู้เรียนทั้งหมด'), h('th', { class: 'num' }, 'เรียนจบ'), h('th', { class: 'num' }, 'อัตรา'))), tb))));
+  root.append(h('p', { class: 'foot' }, (m.source === 'live' ? 'ดึงจาก Google Sheet (แท็บ ' + CONFIG.mooc.sheetName + ')' : 'ใช้ข้อมูลสรุปที่ฝังไว้ในไฟล์ (ยังไม่ได้เชื่อม Google Sheet)') + ' · เป็นข้อมูลสรุปรายหลักสูตร ไม่มีข้อมูลรายบุคคล · "ผู้เรียน" นับตามการลงทะเบียนในแต่ละหลักสูตร คนเดียวที่เรียนหลายหลักสูตรจะถูกนับซ้ำ'));
+}
+const soon = (title, text) => root => {
+  root.append(...pageHead(title, '', 'เร็ว ๆ นี้'));
+  root.append(h('div', { class: 'card soonbox' }, h('h2', null, 'กำลังเตรียมหน้านี้'), h('p', { class: 'sub' }, text)));
+};
+
+/* ===== ทะเบียนหน้า: จะเพิ่ม Dashboard ใหม่ ให้เพิ่มหนึ่งบรรทัดตรงนี้ =====
+   { id:'ชื่อใน URL', label:'ชื่อบนปุ่ม', icon:'path ของไอคอน', section:'หมวดเมนู', render: root => {...} }
+   ใส่ soon:true เพื่อทำปุ่มสีจาง "เร็ว ๆ นี้" */
+const ICON = {
+  grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  layers: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',
+  check: 'M12 3a9 9 0 100 18 9 9 0 000-18zM8 12l3 3 5-6',
+  table: 'M4 5h16v14H4zM4 10h16M10 5v14',
+  cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  mon: 'M3 5h18v12H3zM8 21h8M12 17v4M10 9l5 3-5 3z',
+  org: 'M5 21V5l7-2v18M12 9h7v12M8 9h1M8 13h1M8 17h1M15 13h1M15 17h1'
+};
+const PAGES = [
+  { id: 'overview', label: 'ภาพรวม', icon: ICON.grid, section: 'การฝึกอบรม', render: pageOverview },
+  { id: 'groups', label: 'กลุ่มหลักสูตร', icon: ICON.layers, section: 'การฝึกอบรม', render: pageGroups },
+  { id: 'courses', label: 'รายการหลักสูตร', icon: ICON.table, section: 'การฝึกอบรม', render: pageTable },
+  { id: 'quality', label: 'ตรวจสอบข้อมูล', icon: ICON.check, section: 'การฝึกอบรม', render: pageQuality },
+  { id: 'mooc', label: 'DTAM MOOC (ITTM)', icon: ICON.mon, section: 'หลักสูตรออนไลน์', render: pageMooc },
+  { id: 'fy', label: 'รายปีงบประมาณ', icon: ICON.cal, section: 'เร็ว ๆ นี้', soon: true, render: soon('รายปีงบประมาณ / ไตรมาส', 'ต้องใช้รายงานแบบมีไตรมาสของแต่ละปีงบประมาณ') },
+  { id: 'org', label: 'หน่วยงานผู้จัด', icon: ICON.org, section: 'เร็ว ๆ นี้', soon: true, render: soon('หน่วยงานผู้จัดอบรม', 'ต้องใช้ข้อมูลแยกตามหน่วยงานผู้จัดอบรม') }
+];
+
+/* ============ เมนูและเส้นทาง ============ */
+function buildNav() {
+  const nav = $('#nav'); nav.replaceChildren(); let sec = null;
+  for (const p of PAGES) {
+    if (p.section !== sec) { sec = p.section; nav.append(h('div', { class: 'sec' }, sec)); }
+    const b = h('button', { class: 'nv', type: 'button', 'data-id': p.id, disabled: p.soon ? true : null }, svgIcon(p.icon), p.label);
+    b.addEventListener('click', () => go(p.id)); nav.append(b);
+  }
+}
+function go(id) { if (location.hash !== '#' + id) location.hash = id; else render(); }
+function render() {
+  hideTip();
+  const id = (location.hash || '#overview').slice(1);
+  const page = PAGES.find(p => p.id === id && !p.soon) || PAGES[0];
+  state.route = page.id;
+  document.querySelectorAll('.nv').forEach(b => b.setAttribute('aria-current', b.dataset.id === page.id ? 'page' : 'false'));
+  const m = $('#main'); m.replaceChildren();
+  try { page.render(m); } catch (e) { m.append(h('div', { class: 'card empty' }, 'แสดงหน้านี้ไม่ได้: ' + e.message)); console.error(e); }
+  document.title = page.label + ' · Dashboard ระบบฝึกอบรม DTAM';
+}
+addEventListener('hashchange', () => { render(); scrollTo({ top: 0 }); });
+$('#reload').addEventListener('click', load);
+const themes = ['auto', 'light', 'dark'];
+function setTheme(t) { document.documentElement.dataset.theme = t; try { localStorage.setItem('dtam-theme', t); } catch (e) {} }
+(function () { let t = 'auto'; try { t = localStorage.getItem('dtam-theme') || 'auto'; } catch (e) {} setTheme(themes.includes(t) ? t : 'auto'); })();
+$('#theme').addEventListener('click', () => setTheme(themes[(themes.indexOf(document.documentElement.dataset.theme) + 1) % 3]));
+buildNav(); state.rows = fromTable([['ชื่อหลักสูตร','ชื่อย่อ','กลุ่ม','ครั้ง','คน'], ...SNAPSHOT]); state.mooc.rows = moocRows(MOOC_SNAPSHOT); render(); load();
+</script>
+<script src="proto.js"></script>
+</body>
+</html>
