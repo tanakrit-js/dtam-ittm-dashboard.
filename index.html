@@ -470,12 +470,15 @@ function moocFromTable(t) {
   const hi = t.findIndex(r => r.some(c => String(c).includes('ชื่อหลักสูตร')) && r.some(c => String(c).includes('จำนวนผู้เรียน')));
   if (hi < 0) throw new Error('ไม่พบหัวตารางในแท็บ ' + CONFIG.mooc.sheetName);
   const hd = t[hi].map(x => String(x).trim()), f = k => hd.findIndex(x => x.includes(k));
-  const ci = { no: f('No'), name: f('ชื่อหลักสูตร'), l: f('จำนวนผู้เรียน'), c: f('เรียนจบ') };
+  const pick = (k, d) => { const i = f(k); return i >= 0 ? i : d; };
+  // ใช้คำที่ไม่ซ้ำกับหัวเรื่องของชีต (gviz อาจรวมแถวชื่อเรื่องเข้ากับหัวคอลัมน์แรก)
+  const ci = { no: pick('No', 0), name: pick('ชื่อหลักสูตร', 1), l: pick('ผู้เรียนทั้งหมด', 2), c: pick('เรียนจบ', 3) };
   const list = [];
   t.slice(hi + 1).forEach((r, i) => {
     const name = (r[ci.name] || '').trim(), l = num(r[ci.l]); if (!name || l == null) return;
     list.push([num(r[ci.no]) || i + 1, name, l, num(r[ci.c]) || 0]);
   });
+  if (list.some(r => r[3] > r[2])) throw new Error('ข้อมูลไม่สมเหตุสมผล (เรียนจบมากกว่าผู้เรียนทั้งหมด) อ่านคอลัมน์ผิดหรือไม่');
   return moocRows(list);
 }
 async function loadMooc() {
