@@ -179,11 +179,11 @@ tr:last-child td{border-bottom:0}
 /* ============ ตั้งค่า (แก้ตรงนี้) ============ */
 const CONFIG = {
   sheetId: '1Vup3kZlpXZ74mQOTZIqg0RZUEC9VSrmuFV9EEOyPQj4', // ID ของ Google Sheet
-  sheetName: 'Course Map',   // แท็บที่เว็บอ่าน (ต้องมีคอลัมน์: ชื่อหลักสูตร, ชื่อย่อ, กลุ่มหลักสูตร, ครั้ง, คน)
+  sheetName: 'TTM_Course Map',   // แท็บที่เว็บอ่าน (ต้องมีคอลัมน์: ชื่อหลักสูตร, ชื่อย่อ, กลุ่มหลักสูตร, ครั้ง, คน)
   asOf: 'ธ.ค. 2569',         // ข้อความ "ข้อมูล ณ" ที่แสดงบนหัวหน้า (แก้เองทุกครั้งที่อัปเดต)
-  mooc: { sheetId: '1NRHiEJauPcMyBUkbUfZhMY7v5dQE_T3_zU99FejJ0Hs', sheetName: 'Overall', asOf: 'ธ.ค. 2569' }, // ไฟล์ MOOC (มีเฉพาะแท็บสรุป Overall/BackUp ไม่มีรายชื่อผู้เรียน) · ถ้าโหลดไม่ได้จะใช้ข้อมูลสำรองที่ฝังไว้
+  mooc: { sheetId: '1Vup3kZlpXZ74mQOTZIqg0RZUEC9VSrmuFV9EEOyPQj4', sheetName: 'Overall_MOOC', asOf: 'ธ.ค. 2569' }, // แท็บ MOOC อยู่ในไฟล์เดียวกับ TTM (มีเฉพาะข้อมูลสรุป ไม่มีรายชื่อผู้เรียน) · ถ้าโหลดไม่ได้จะใช้ข้อมูลสำรองที่ฝังไว้
   showComingSoon: false, // true = แสดงเมนู "เร็ว ๆ นี้" (รายปีงบประมาณ, หน่วยงานผู้จัด)
-  showStatus: false,     // true = แสดงสถานะการเชื่อมข้อมูล/ปุ่มรีเฟรช (เหมาะตอนพัฒนา)
+  showStatus: false,     // true = แสดงข้อความสถานะการเชื่อมข้อมูล (เหมาะตอนพัฒนา) · ปุ่มรีเฟรชแสดงเสมอ
   highAvgThreshold: 250      // เกณฑ์ "คน/ครั้ง" ที่ถือว่าสูงผิดปกติ (หน้า ตรวจสอบข้อมูล)
 };
 // สีของกลุ่มหลักสูตร: คงที่ตามชื่อกลุ่ม (กลุ่มใหม่จะได้สีถัดไปอัตโนมัติ)
@@ -584,8 +584,11 @@ function render() {
   document.title = page.label + ' · Dashboard ระบบฝึกอบรม DTAM';
 }
 addEventListener('hashchange', () => { render(); scrollTo({ top: 0 }); });
-$('#reload').addEventListener('click', load);
-if (!CONFIG.showStatus) { $('#status').style.display = 'none'; $('#reload').style.display = 'none'; }
+$('#reload').addEventListener('click', async e => {
+  const b = e.currentTarget, t = b.textContent; b.disabled = true; b.textContent = '↻ กำลังโหลด…';
+  try { await load(); } finally { b.disabled = false; b.textContent = t; }
+});
+if (!CONFIG.showStatus) { $('#status').style.display = 'none'; } // ปุ่มรีเฟรชแสดงเสมอ ส่วนข้อความสถานะซ่อนไว้
 const themes = ['auto', 'light', 'dark'];
 function setTheme(t) { document.documentElement.dataset.theme = t; try { localStorage.setItem('dtam-theme', t); } catch (e) {} }
 (function () { let t = 'auto'; try { t = localStorage.getItem('dtam-theme') || 'auto'; } catch (e) {} setTheme(themes.includes(t) ? t : 'auto'); })();
