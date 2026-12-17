@@ -498,7 +498,7 @@ function progressBars(items) {
     const row = h('div', { class: 'hr pr', tabindex: 0 },
       h('div', { class: 'n' }, it.label),
       h('div', { class: 'tr' }, h('div', { class: 'f', style: `width:${it.total / max * 100}%;background:color-mix(in srgb,var(--g1) 24%,transparent);animation-delay:${idx * 25}ms` }),
-        h('div', { class: 'f', style: `position:absolute;left:0;top:0;width:${it.done / max * 100}%;background:var(--g1);animation-delay:${idx * 25 + 120}ms` })),
+        it.done > 0 ? h('div', { class: 'f', style: `position:absolute;left:0;top:0;width:${it.done / max * 100}%;background:var(--g1);animation-delay:${idx * 25 + 120}ms` }) : null), // เรียนจบ 0 = แสดงเฉพาะแท่งสีฟ้าอ่อน
       h('div', { class: 'x' + (it.done === 0 ? ' w' : '') }, it.done === 0 ? '⚠ ' : '', fmt(it.done), h('span', { style: 'font-weight:400;color:var(--ink2)' }, ' / ' + fmt(it.total))));
     hover(row, it.full, [`ผู้เรียนทั้งหมด ${fmt(it.total)} คน`, `เรียนจบ/สอบผ่าน ${fmt(it.done)} คน (${pct(it.done, it.total)})`]);
     box.append(row);
